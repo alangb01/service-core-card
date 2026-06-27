@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: service-core-card
+  config:
+    import: "configserver:http://localhost:8888"
+#  kafka:
+#    properties:
+#      schema.registry.url: http://localhost:8081
+#      producer:
+#        value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+#      consumer:
+#        value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
