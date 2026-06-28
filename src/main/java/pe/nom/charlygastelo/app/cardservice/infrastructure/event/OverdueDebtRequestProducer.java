@@ -29,10 +29,13 @@ public class OverdueDebtRequestProducer {
             kafkaTemplate.send(overdueDebtRequestTopic, correlationId, payload)
                     .whenComplete((result, error) -> {
                         if (error != null) {
-                            log.error("[OverdueDebtRequestProducer] Error sending event. topic={}, correlationId={}, error={}",
+                            log.error("[OverdueDebtRequestProducer] Error sending event. topic={}, correlationId={}, " +
+                                            "error={}",
                                     overdueDebtRequestTopic, correlationId, error.getMessage(), error);
-                        } else {
-                            log.info("[OverdueDebtRequestProducer] Event sent successfully. topic={}, correlationId={}, partition={}, offset={}",
+                        }
+                        else {
+                            log.info("[OverdueDebtRequestProducer] Event sent successfully. topic={}, correlationId={}, " +
+                                            "partition={}, offset={}",
                                     overdueDebtRequestTopic,
                                     correlationId,
                                     result.getRecordMetadata().partition(),
@@ -40,8 +43,10 @@ public class OverdueDebtRequestProducer {
                         }
                     });
 
-        } catch (Exception e) {
-            log.error("[OverdueDebtRequestProducer] Error serializing OverdueDebtRequestEvent. correlationId={}, error={}",
+        }
+        catch (Exception e) {
+            log.error("[OverdueDebtRequestProducer] Error serializing OverdueDebtRequestEvent. correlationId={}, " +
+                            "error={}",
                     correlationId, e.getMessage(), e);
         }
     }

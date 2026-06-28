@@ -40,8 +40,10 @@ public class OverdueDebtResponseConsumer {
 
             log.info("[OverdueDebtResponseConsumer] Registry completed for correlationId={}", correlationId);
 
-        } catch (Exception e) {
-            log.error("[OverdueDebtResponseConsumer] Error processing OverdueDebtResponseEvent. rawMessage={}, error={}",
+        }
+        catch (Exception e) {
+            log.error("[OverdueDebtResponseConsumer] Error processing OverdueDebtResponseEvent. rawMessage={}, " +
+                            "error={}",
                     message, e.getMessage(), e);
         }
     }
