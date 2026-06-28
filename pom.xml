@@ -232,7 +232,7 @@
     <distributionManagement>
         <repository>
             <id>dummy</id>
-            <url>file:./dummy</url>
+            <url>file:./dist</url>
         </repository>
     </distributionManagement>
 
