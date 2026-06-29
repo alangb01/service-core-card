@@ -1,0 +1,127 @@
+openapi: 3.0.3
+info:
+  title: Card Service API
+  version: v1
+  description: Credit card management for banking system - Project I.
+
+paths:
+  /cards:
+    get:
+      summary: List all cards
+      responses:
+        '200':
+          description: List of cards
+    post:
+      summary: Create credit card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardCreateRequest'
+      responses:
+        '201':
+          description: Card created
+
+  /cards/{id}:
+    get:
+      summary: Get card by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Card found
+    put:
+      summary: Update card
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Card updated
+    delete:
+      summary: Delete card
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Card deleted
+
+  /customers/{customerId}/cards:
+    get:
+      summary: List cards of a customer
+      parameters:
+        - in: path
+          name: customerId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Customer cards
+
+  /cards/{id}/balance:
+    get:
+      summary: Get credit card available balance
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Balance retrieved
+
+  /cards/{id}/charges:
+    post:
+      summary: Register a credit card charge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardChargeRequest'
+      responses:
+        '200':
+          description: Charge registered
+
+components:
+  schemas:
+    Card:
+      type: object
+      properties:
+        id: { type: string }
+        customerId: { type: string }
+        type: { $ref: '#/components/schemas/CardType' }
+        creditLimit: { type: number }
+        availableCredit: { type: number }
+        status: { $ref: '#/components/schemas/CardStatus' }
+
+    CardCreateRequest:
+      type: object
+      required: [customerId, type, creditLimit]
+      properties:
+        customerId: { type: string }
+        type: { $ref: '#/components/schemas/CardType' }
+        creditLimit: { type: number }
+
+    CardChargeRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount: { type: number }
+
+    CardType:
+      type: string
+      enum: [CREDIT]
+
+    CardStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE]

@@ -59,12 +59,13 @@ public class BeanConfig {
 //    }
 
     @Bean
-    public ListCardsUseCase listCardsUseCase(CardRepositoryPort repository) {
-        return new ListCardsUseCase(repository);
+    public ListCardsUseCase listCardsUseCase(CardRepositoryPort repository, CardCachePort cache) {
+        return new ListCardsUseCase(repository, cache);
     }
 
     @Bean
     public CreateCardUseCase createCardUseCase(CardRepositoryPort cardRepository,
+                                               CardCachePort cache,
                                                AccountClientPort accountClient,
                                                CardProducerPort producer,
                                                CreditEventPort creditEventPort,
@@ -73,19 +74,20 @@ public class BeanConfig {
     ) {
         return new CreateCardUseCase(
                 cardRepository,
-                accountClient,
+                cache,
+                accountEventPort,
                 customerEventPort,
                 creditEventPort,
-                accountEventPort,
                 producer
         );
     }
 
     @Bean
     public BlockCardUseCase blockCardUseCase(CardRepositoryPort service,
-                                               CardProducerPort producer
+                                               CardProducerPort producer,
+                                             CardCachePort cache
     ) {
-        return new BlockCardUseCase(service,  producer);
+        return new BlockCardUseCase(service,  producer, cache);
     }
 
     @Bean

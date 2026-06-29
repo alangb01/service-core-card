@@ -4,80 +4,75 @@ import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import pe.nom.charlygastelo.app.cardservice.domain.exception.AccountInactiveException;
-import pe.nom.charlygastelo.app.cardservice.domain.exception.CardAlreadyExistsException;
-import pe.nom.charlygastelo.app.cardservice.domain.exception.CustomerInactiveException;
-import pe.nom.charlygastelo.app.cardservice.domain.exception.OverdueDebtException;
-import pe.nom.charlygastelo.app.cardservice.domain.model.AccountType;
-import pe.nom.charlygastelo.app.cardservice.domain.model.Card;
-import pe.nom.charlygastelo.app.cardservice.domain.model.CardType;
-import pe.nom.charlygastelo.app.cardservice.domain.model.Customer;
+import pe.nom.charlygastelo.app.cardservice.domain.exception.*;
+import pe.nom.charlygastelo.app.cardservice.domain.model.*;
 import pe.nom.charlygastelo.app.cardservice.domain.port.*;
+import pe.nom.charlygastelo.app.cardservice.domain.exception.CardNotAllowedException;
 
-@RequiredArgsConstructor
 @Slf4j
+@RequiredArgsConstructor
 public class CreateCardUseCase {
 
     private final CardRepositoryPort cardRepository;
-    private final AccountClientPort accountClient;
+    private final CardCachePort cache;
+    private final AccountEventPort accountEventPort;
     private final CustomerEventPort customerEventPort;
     private final CreditEventPort creditEventPort;
-    private final AccountEventPort accountEventPort;
     private final CardProducerPort producer;
 
     public Single<Card> execute(Card card) {
-        log.info("Starting card creation process for card {}", card);
+        log.info("[CARD-CREATE] Starting card creation. cardNumber={}, customerId={}",
+                card.cardNumber(), card.customerId());
 
         return validateCustomer(card.customerId())
                 .flatMap(customer ->
-                                                validateNoOverdueDebt(card.customerId())
-                                                        .andThen(validateCardTypeRules(card, customer))
-//                        validateCardTypeRules(card, customer)
+                        validateNoOverdueDebt(customer.id())
+                                .andThen(validateCardTypeRules(card, customer))
+                                .andThen(Single.just(customer))
                 )
-                .flatMap(valid ->
+                .flatMap(customer ->
                         cardRepository.findByCardNumber(card.cardNumber())
-                                .doOnError(e ->
-                                        log.error("Error checking duplicate card {}", card.cardNumber(), e)
-                                )
                                 .isEmpty()
                                 .flatMap(isEmpty -> {
                                     if (!isEmpty) {
-                                        return Single.error(
-                                                new CardAlreadyExistsException("Card number already exists")
-                                        );
+                                        return Single.error(new CardAlreadyExistsException(
+                                                "Card number already exists"
+                                        ));
                                     }
                                     return cardRepository.save(card);
                                 })
                 )
                 .flatMap(saved ->
+                        updateCache(saved)
+                                .andThen(Single.just(saved))
+                )
+                .flatMap(saved ->
                         producer.publishCardCreated(saved)
                                 .doOnComplete(() ->
-                                        log.info("CardCreatedEvent published for {}", saved.cardNumber())
-                                )
-                                .doOnError(e ->
-                                        log.error("Error publishing event for {}: {}", saved.cardNumber(), e.getMessage(), e)
-                                )
+                                        log.info("[CARD-CREATE] CardCreatedEvent published. cardId={}", saved.id()))
                                 .andThen(Single.just(saved))
-                );
+                )
+                .doOnSuccess(saved ->
+                        log.info("[CARD-CREATE] Card created successfully. cardId={}", saved.id()))
+                .doOnError(e ->
+                        log.error("[CARD-CREATE] Error creating card. cardNumber={}, reason={}",
+                                card.cardNumber(), e.getMessage(), e));
     }
-
-    // -----------------------------
-    // VALIDACIONES
-    // -----------------------------
 
     private Completable validateNoOverdueDebt(String customerId) {
         return creditEventPort.hasOverdueDebt(customerId)
                 .flatMapCompletable(hasDebt -> {
                     if (hasDebt) {
-                        return Completable.error(new OverdueDebtException("Customer has overdue debt"));
+                        return Completable.error(
+                                new OverdueDebtException("Customer has overdue debt")
+                        );
                     }
                     return Completable.complete();
                 });
     }
 
     private Single<Customer> validateCustomer(String customerId) {
-
-        log.info("Validating customer {}", customerId);
+        log.info("[CARD-CREATE] Validating customer {}", customerId);
 
         return customerEventPort.requestCustomerById(customerId)
                 .flatMap(customer -> {
@@ -90,41 +85,98 @@ public class CreateCardUseCase {
                 });
     }
 
-    private Single<Boolean> validateCardTypeRules(Card card, Customer customer) {
-
-        if (CardType.CREDIT.equals(card.type())) {
+    private Completable validateCardTypeRules(Card card, Customer customer) {
+        if (card.type() == CardType.CREDIT) {
             return validateCreditCardRules(card, customer);
         }
-        return validateDebitCardRules(card, customer);
+
+        return validateDebitCardRules(card);
     }
 
-    private Single<Boolean> validateCreditCardRules(Card card, Customer customer) {
-        log.info("Starting validation credit card rules {}", card.id());
-//        if (card.creditLimit() <= 0) {
-//            return Single.error(new IllegalArgumentException("Credit limit must be greater than zero"));
-//        }
-        return Single.just(true);
+    private Completable validateCreditCardRules(Card card, Customer customer) {
+        log.info("[CARD-CREATE] Validating credit card rules. cardId={}", card.id());
+
+        if (card.creditLimit() == null
+                || card.creditLimit().compareTo(card.minCreditLimit()) < 0) {
+            return Completable.error(
+                    new InvalidCreditLimitException("Credit limit is below minimum allowed")
+            );
+        }
+
+        if (card.creditLimit().compareTo(card.maxCreditLimit()) > 0) {
+            return Completable.error(
+                    new InvalidCreditLimitException("Credit limit exceeds maximum allowed")
+            );
+        }
+
+        if (!customer.canHaveCreditCard()) {
+            return Completable.error(
+                    new CardNotAllowedException("Customer profile does not allow credit cards")
+            );
+        }
+
+        return Completable.complete();
     }
 
-    private Single<Boolean> validateDebitCardRules(Card card, Customer customer) {
-        log.info("Starting validation debit card rules {}", card.id());
+    private Completable validateDebitCardRules(Card card) {
+        log.info("[CARD-CREATE] Validating debit card rules. cardId={}", card.id());
+
+        if (card.accountId() == null || card.accountId().isBlank()) {
+            return Completable.error(
+                    new AccountNotFoundException("Debit card requires an associated account")
+            );
+        }
 
         return accountEventPort.requestAccountById(card.accountId())
-                .flatMap(account -> {
-
-                    if (!account.active()) {
-                        return Single.error(new AccountInactiveException("Account is inactive"));
+                .flatMapCompletable(account -> {
+                    if (!account.isActive()) {
+                        return Completable.error(
+                                new AccountInactiveException("Associated account is inactive")
+                        );
                     }
 
-                    if (!customer.id().equals(account.customerId())) {
-                        return Single.error(new IllegalArgumentException("Account does not belong to customer"));
+                    if (!account.customerId().equals(card.customerId())) {
+                        return Completable.error(
+                                new AccountOwnershipException("Account does not belong to card customer")
+                        );
                     }
 
-                    if (account.type() == AccountType.FIXED_TERM) {
-                        return Single.error(new IllegalArgumentException("Fixed-term accounts cannot have debit cards"));
-                    }
-
-                    return Single.just(true);
+                    return Completable.complete();
                 });
+    }
+
+    private Completable updateCache(Card card) {
+        return safeCacheDelete(card.id())
+                .andThen(safeCacheSave(card));
+    }
+
+    private Completable safeCacheDelete(String cardId) {
+        Completable op = cache.delete(cardId);
+
+        if (op == null) {
+            log.warn("[CARD-CREATE] CardCachePort.delete returned null. cardId={}", cardId);
+            return Completable.complete();
+        }
+
+        return op.onErrorComplete(e -> {
+            log.warn("[CARD-CREATE] Cache eviction failed. cardId={}, reason={}",
+                    cardId, e.getMessage());
+            return true;
+        });
+    }
+
+    private Completable safeCacheSave(Card card) {
+        Completable op = cache.save(card);
+
+        if (op == null) {
+            log.warn("[CARD-CREATE] CardCachePort.save returned null. cardId={}", card.id());
+            return Completable.complete();
+        }
+
+        return op.onErrorComplete(e -> {
+            log.warn("[CARD-CREATE] Cache save failed. cardId={}, reason={}",
+                    card.id(), e.getMessage());
+            return true;
+        });
     }
 }

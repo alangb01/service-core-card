@@ -1,0 +1,62 @@
+openapi: 3.0.3
+info:
+  title: Card Service API
+  version: v2
+  description: Credit card management - Project II.
+
+paths:
+  /cards/{id}/movements/latest:
+    get:
+      summary: Get latest 10 card movements
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: Latest movements retrieved
+
+  /customers/{customerId}/cards/active:
+    get:
+      summary: Get active credit cards of a customer
+      parameters:
+        - in: path
+          name: customerId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Active cards retrieved
+
+  /cards/{id}/report:
+    get:
+      summary: Get card report by date range
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Report generated
+
+components:
+  schemas:
+    CardMovement:
+      type: object
+      properties:
+        id: { type: string }
+        cardId: { type: string }
+        type: { type: string, enum: [CHARGE, PAYMENT] }
+        amount: { type: number }
+        date: { type: string, format: date-time }

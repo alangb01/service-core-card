@@ -1,0 +1,82 @@
+openapi: 3.0.3
+info:
+  title: Card Service API
+  version: v3
+  description: Credit and debit card management - Project III.
+
+paths:
+  /cards/debit:
+    post:
+      summary: Create debit card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DebitCardCreateRequest'
+      responses:
+        '201':
+          description: Debit card created
+
+  /cards/debit/{id}:
+    get:
+      summary: Get debit card by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Debit card retrieved
+
+  /cards/debit/{id}/movements/latest:
+    get:
+      summary: Get latest 10 debit card movements
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: Latest debit movements retrieved
+
+  /cards/debit/{id}/link-account:
+    post:
+      summary: Link debit card to bank account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DebitCardLinkRequest'
+      responses:
+        '200':
+          description: Debit card linked to account
+
+components:
+  schemas:
+    DebitCard:
+      type: object
+      properties:
+        id: { type: string }
+        customerId: { type: string }
+        accountId: { type: string }
+        status: { type: string, enum: [ACTIVE, INACTIVE] }
+
+    DebitCardCreateRequest:
+      type: object
+      required: [customerId, accountId]
+      properties:
+        customerId: { type: string }
+        accountId: { type: string }
+
+    DebitCardLinkRequest:
+      type: object
+      required: [accountId]
+      properties:
+        accountId: { type: string }

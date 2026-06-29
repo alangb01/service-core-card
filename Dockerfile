@@ -15,6 +15,7 @@ RUN mvn -q -e -DskipTests dependency:go-offline
 COPY src ./src
 
 # Compila y empaqueta el proyecto en un JAR (sin correr tests)
+#RUN mvn -q -e -DskipTests package
 RUN mvn -q -e -DskipTests package
 
 

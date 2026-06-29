@@ -18,4 +18,8 @@ public record Account(
     public boolean isPersonal() {
         return "PERSONAL".equals(type);
     }
+
+    public boolean isActive() {
+        return active;
+    }
 }

@@ -18,4 +18,15 @@ public record Customer(
     public boolean isPersonal() {
         return "PERSONAL".equals(customerType);
     }
+
+    public boolean canHaveCreditCard() {
+        return true;
+//        if (!active) return false;
+//        if (fraud) return false;
+//
+//        return switch (type) {
+//            case PERSONAL, VIP, PYME, BUSINESS -> true;
+//            default -> false;
+//        };
+    }
 }

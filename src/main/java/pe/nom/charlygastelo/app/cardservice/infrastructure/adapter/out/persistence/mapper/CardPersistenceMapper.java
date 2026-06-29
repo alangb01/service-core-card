@@ -1,7 +1,6 @@
 package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.persistence.mapper;
 
 import org.springframework.stereotype.Component;
-
 import pe.nom.charlygastelo.app.cardservice.domain.model.Card;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.persistence.CardDocument;
 
@@ -16,6 +15,10 @@ public class CardPersistenceMapper {
                 .cardNumber(card.cardNumber())
                 .type(card.type())
                 .status(card.status())
+                .creditLimit(card.creditLimit())
+                .availableCredit(card.availableCredit())
+                .minCreditLimit(card.minCreditLimit())
+                .maxCreditLimit(card.maxCreditLimit())
                 .createdAt(card.createdAt())
                 .updatedAt(card.updatedAt())
                 .build();
@@ -29,6 +32,10 @@ public class CardPersistenceMapper {
                 document.getCardNumber(),
                 document.getType(),
                 document.getStatus(),
+                document.getCreditLimit(),
+                document.getAvailableCredit(),
+                document.getMinCreditLimit(),
+                document.getMaxCreditLimit(),
                 document.getCreatedAt(),
                 document.getUpdatedAt()
         );
