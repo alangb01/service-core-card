@@ -10,15 +10,6 @@ public class CustomerClientMapper {
 
     public Customer toDomain(CustomerResponse response) {
        return new Customer(
-               response.id(),
-               response.customerType(),
-               response.documentType(),
-               response.documentNumber(),
-               response.name(),
-               response.fullName(),
-               response.email(),
-               response.phone(),
-               response.active()
        );
     }
 }

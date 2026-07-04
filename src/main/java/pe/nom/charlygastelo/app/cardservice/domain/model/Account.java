@@ -1,25 +1,22 @@
 package pe.nom.charlygastelo.app.cardservice.domain.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
 import java.math.BigDecimal;
 
-public record Account(
-        String id,
-        String customerId,
-        String number,
-        AccountType type,
-        BigDecimal balance,
-        boolean active
-) {
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Account {
+    private String id;
+    private String customerId;
+    private String number;
+    private AccountType type;
+    private BigDecimal balance;
+    private boolean active;
 
-    public boolean isBusiness() {
-        return "BUSINESS".equals(type);
-    }
-
-    public boolean isPersonal() {
-        return "PERSONAL".equals(type);
-    }
-
-    public boolean isActive() {
-        return active;
-    }
 }

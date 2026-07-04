@@ -1,32 +1,52 @@
 package pe.nom.charlygastelo.app.cardservice.domain.model;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
-public record Customer(
-        String id,
-        String customerType,
-        String documentType,
-        String documentNumber,
-        String name,
-        String lastName,
-        String email,
-        String phone,
-        boolean active
-) {
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Customer {
+
+    private String id;
+
+    private CustomerType customerType;
+
+    private CustomerProfile customerProfile;
+
+    private DocumentType documentType;
+
+    private String documentNumber;
+
+    private String name;
+
+    private String lastName;
+
+    private String email;
+
+    private String phone;
+
+    private boolean active;
+
     public boolean isBusiness() {
-        return "BUSINESS".equals(customerType);
+        return CustomerType.BUSINESS.equals(customerType);
     }
 
     public boolean isPersonal() {
-        return "PERSONAL".equals(customerType);
+        return CustomerType.PERSONAL.equals(customerType);
+    }
+
+    public boolean isVip() {
+        return CustomerProfile.VIP.equals(customerProfile);
+    }
+
+    public boolean isPyme() {
+        return CustomerProfile.PYME.equals(customerProfile);
     }
 
     public boolean canHaveCreditCard() {
-        return true;
-//        if (!active) return false;
-//        if (fraud) return false;
-//
-//        return switch (type) {
-//            case PERSONAL, VIP, PYME, BUSINESS -> true;
-//            default -> false;
-//        };
+        return active;
     }
 }

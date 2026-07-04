@@ -12,12 +12,12 @@ import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Maybe;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import pe.nom.charlygastelo.app.cardservice.domain.model.Card;
-import pe.nom.charlygastelo.app.cardservice.domain.port.CardCachePort;
+import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCard;
+import pe.nom.charlygastelo.app.cardservice.domain.port.cache.CreditCardCachePort;
 
 @RequiredArgsConstructor
 @Slf4j
-public class RedisCardCacheAdapter implements CardCachePort {
+public class RedisCardCacheAdapter implements CreditCardCachePort {
 
     private static final String KEY_ID = "card:id:";
     private static final String KEY_NUMBER = "card:number:";
@@ -34,7 +34,7 @@ public class RedisCardCacheAdapter implements CardCachePort {
     private Duration ttl;
 
     @Override
-    public Maybe<Card> getById(String id) {
+    public Maybe<CreditCard> getById(String id) {
         return Maybe.fromPublisher(redis.opsForValue().get(KEY_ID + id))
                 .timeout(timeout, TimeUnit.SECONDS)
                 .flatMap(this::parse)
@@ -45,7 +45,7 @@ public class RedisCardCacheAdapter implements CardCachePort {
     }
 
     @Override
-    public Maybe<Card> getByCardNumber(String cardNumber) {
+    public Maybe<CreditCard> getByCardNumber(String cardNumber) {
         return Maybe.fromPublisher(redis.opsForValue().get(KEY_NUMBER + cardNumber))
                 .timeout(timeout, TimeUnit.SECONDS)
                 .flatMap(this::parse)
@@ -56,29 +56,29 @@ public class RedisCardCacheAdapter implements CardCachePort {
     }
 
     @Override
-    public Completable save(Card card) {
+    public Completable save(CreditCard card) {
         try {
             String json = mapper.writeValueAsString(card);
             return Completable.fromPublisher(
-                            redis.opsForValue().set(KEY_ID + card.id(), json, ttl)
+                            redis.opsForValue().set(KEY_ID + card.getId(), json, ttl)
                     )
                     .andThen(
                             Completable.fromPublisher(
                                     redis.opsForValue().set(
-                                            KEY_NUMBER + card.cardNumber(), json, ttl
+                                            KEY_NUMBER + card.getCardNumber(), json, ttl
                                     )
                             )
                     )
                     .timeout(2, TimeUnit.SECONDS)
                     .onErrorComplete(error -> {
                         log.warn("Redis unavailable saving card {}. Continuing without cache.",
-                                card.id(), error);
+                                card.getId(), error);
                         return true;
                     });
 
         }
         catch (Exception e) {
-            log.warn("Error serializing card {}. Continuing without cache.", card.id(), e);
+            log.warn("Error serializing card {}. Continuing without cache.", card.getId(), e);
             return Completable.complete();
         }
     }
@@ -93,11 +93,11 @@ public class RedisCardCacheAdapter implements CardCachePort {
                 });
     }
 
-    private Maybe<Card> parse(String json) {
+    private Maybe<CreditCard> parse(String json) {
         try {
             return json == null
                     ? Maybe.empty()
-                    : Maybe.just(mapper.readValue(json, Card.class));
+                    : Maybe.just(mapper.readValue(json, CreditCard.class));
         }
         catch (Exception e) {
             log.warn("Invalid card cache payload. Ignoring cache.", e);

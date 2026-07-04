@@ -1,0 +1,261 @@
+openapi: 3.0.3
+info:
+  title: Card Service API
+  version: v1
+  description: API for managing credit and debit cards, limits, consumptions and card movements
+
+servers:
+  - url: http://localhost:8083
+
+tags:
+  - name: Cards
+    description: Operations for credit and debit cards
+  - name: Card Movements
+    description: Movements and reports for cards
+
+security:
+  - bearerAuth: []
+
+paths:
+  /cards:
+    get:
+      tags: [Cards]
+      summary: Get all cards (credit and debit)
+      responses:
+        '200':
+          description: List of cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Card'
+
+    post:
+      tags: [Cards]
+      summary: Create a new card (credit or debit)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardCreateRequest'
+      responses:
+        '201':
+          description: Card created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+
+  /cards/{id}:
+    get:
+      tags: [Cards]
+      summary: Get card by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Card found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '404':
+          description: Card not found
+
+    put:
+      tags: [Cards]
+      summary: Update card (limit for credit cards, account link for debit cards)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardUpdateRequest'
+      responses:
+        '200':
+          description: Card updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+
+    delete:
+      tags: [Cards]
+      summary: Delete card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Card deleted
+
+  /cards/{id}/consume:
+    post:
+      tags: [Cards]
+      summary: Register a consumption (credit card only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardConsumptionRequest'
+      responses:
+        '200':
+          description: Consumption registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardMovement'
+
+  /cards/{id}/link-account:
+    post:
+      tags: [Cards]
+      summary: Link debit card to a bank account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DebitCardLinkRequest'
+      responses:
+        '200':
+          description: Debit card linked to account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+
+  /cards/{id}/last-movements:
+    get:
+      tags: [Card Movements]
+      summary: Get last 10 movements of a card (credit or debit)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Last 10 movements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardMovement'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Card:
+      type: object
+      properties:
+        id:
+          type: string
+        customerId:
+          type: string
+        cardNumber:
+          type: string
+        type:
+          type: string
+          enum: [CREDIT, DEBIT]
+        limit:
+          type: number
+          nullable: true
+        availableAmount:
+          type: number
+          nullable: true
+        accountId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    CardCreateRequest:
+      type: object
+      required:
+        - customerId
+        - type
+      properties:
+        customerId:
+          type: string
+        type:
+          type: string
+          enum: [CREDIT, DEBIT]
+        limit:
+          type: number
+          nullable: true
+
+    CardUpdateRequest:
+      type: object
+      properties:
+        limit:
+          type: number
+        accountId:
+          type: string
+
+    DebitCardLinkRequest:
+      type: object
+      required:
+        - accountId
+      properties:
+        accountId:
+          type: string
+
+    CardMovement:
+      type: object
+      properties:
+        id:
+          type: string
+        cardId:
+          type: string
+        movementType:
+          type: string
+          enum: [CONSUMPTION, PAYMENT, DEBIT_PURCHASE]
+        amount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+
+    CardConsumptionRequest:
+      type: object
+      required:
+        - amount
+      properties:
+        amount:
+          type: number
