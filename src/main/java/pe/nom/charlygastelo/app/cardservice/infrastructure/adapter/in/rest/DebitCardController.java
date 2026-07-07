@@ -7,24 +7,25 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.command.CreateDebitCardCommand;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateDebitCardCommand;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
-import pe.nom.charlygastelo.app.cardservice.domain.model.DebitCard;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.CreateDebitCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.DeleteDebitCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.FindDebitCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.UpdateDebitCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.ApiResponse;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.CreateDebitCardRequest;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.DebitCardResponse;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.UpdateDebitCardRequest;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.mapper.CardRestMapper;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.CreateDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.DeleteDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.FindDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.UpdateDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.ApiResponse;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request.DebitCardCreateRequest;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.DebitCardResponse;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request.DebitCardUpdateRequest;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.mapper.DebitCardRestMapper;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/v1/debit-cards")
+@RequestMapping("/debit-cards")
 @RequiredArgsConstructor
 @Slf4j
 public class DebitCardController {
@@ -34,17 +35,17 @@ public class DebitCardController {
     private final UpdateDebitCardUseCase updateDebitCardUseCase;
     private final DeleteDebitCardUseCase deleteDebitCardUseCase;
 
-    private final CardRestMapper mapper;
+    private final DebitCardRestMapper mapper;
 
     @PostMapping
     public Single<ResponseEntity<ApiResponse<DebitCardResponse>>> create(
-            @Valid @RequestBody CreateDebitCardRequest request) {
+            @Valid @RequestBody DebitCardCreateRequest request) {
 
         log.info("Creating debit card. customerId={}, accountId={}",
                 request.customerId(), request.accountId());
 
-        DebitCard debitCard = mapper.toDebitCard(request);
-        return createDebitCardUseCase.create(debitCard)
+        CreateDebitCardCommand cmd=mapper.toCreateDebitCardCommand(request);
+        return createDebitCardUseCase.create(cmd)
                 .map(data -> ResponseEntity.status(HttpStatus.CREATED)
                         .body(ApiResponse.<DebitCardResponse>builder()
                                 .code("DEBIT_CARD_CREATED")
@@ -121,12 +122,12 @@ public class DebitCardController {
     @PutMapping("/{id}")
     public Single<ResponseEntity<ApiResponse<DebitCardResponse>>> update(
             @PathVariable String id,
-            @Valid @RequestBody UpdateDebitCardRequest request) {
+            @Valid @RequestBody DebitCardUpdateRequest request) {
 
         log.info("Updating debit card. cardId={}", id);
 
-        DebitCard updateCard = mapper.toDebitCard(request);
-        return updateDebitCardUseCase.update(id, updateCard)
+        UpdateDebitCardCommand cmd=mapper.toUpdateDebitCardCommand(request);
+        return updateDebitCardUseCase.update(id, cmd)
                 .map(data -> ResponseEntity.ok(
                         ApiResponse.<DebitCardResponse>builder()
                                 .code("DEBIT_CARD_UPDATED")

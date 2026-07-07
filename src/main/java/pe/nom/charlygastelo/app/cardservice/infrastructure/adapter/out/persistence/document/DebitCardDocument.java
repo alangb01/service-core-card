@@ -23,18 +23,13 @@ public class DebitCardDocument {
 
     @Id
     private String id;
-
     private String customerId;
     private String accountId;
-
     @Indexed(unique = true)
     private String cardNumber;
     private String cardToken;
-
-    private String holderName;
     private CardStatus status;
-
-
+    private Boolean primary;
     private Instant createdAt;
     private Instant updatedAt;
 }

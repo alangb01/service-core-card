@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Getter
 @Builder
@@ -14,20 +15,37 @@ import java.time.Instant;
 public class DebitCard {
 
     private String id;
-
     private String customerId;
-
     private String accountId;
-
     private String cardNumber;
-
     private CardStatus status;
-
     private Boolean primary;
-
     private Instant createdAt;
-
     private Instant updatedAt;
+
+    // ---------- FACTORY METHOD ----------
+    public static DebitCard create(String customerId, String accountId, String cardNumber) {
+        Instant now = Instant.now();
+        return DebitCard.builder()
+                .id(UUID.randomUUID().toString())
+                .customerId(customerId)
+                .accountId(accountId)
+                .cardNumber(cardNumber)
+                .status(CardStatus.ACTIVE)
+                .primary(false)
+                .createdAt(now)
+                .build();
+    }
+
+    public void update(CardStatus status, Boolean primary) {
+        if (status != null) {
+            this.status = status;
+        }
+        if (primary != null) {
+            this.primary = primary;
+        }
+        this.updatedAt = Instant.now();
+    }
 
     public boolean isActive() {
         return CardStatus.ACTIVE.equals(status);

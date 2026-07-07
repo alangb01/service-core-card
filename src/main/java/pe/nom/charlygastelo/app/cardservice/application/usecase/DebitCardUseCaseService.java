@@ -1,20 +1,22 @@
 package pe.nom.charlygastelo.app.cardservice.application.usecase;
 
 import io.reactivex.rxjava3.core.Completable;
-import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.command.CreateDebitCardCommand;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateDebitCardCommand;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
+import pe.nom.charlygastelo.app.cardservice.domain.model.CardNumberGenerator;
 import pe.nom.charlygastelo.app.cardservice.domain.model.CardStatus;
 import pe.nom.charlygastelo.app.cardservice.domain.model.DebitCard;
 import pe.nom.charlygastelo.app.cardservice.domain.port.repository.DebitCardRepositoryPort;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.CreateDebitCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.DeleteDebitCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.FindDebitCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.UpdateDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.CreateDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.DeleteDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.FindDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.UpdateDebitCardUseCase;
 
 import java.time.Instant;
 import java.util.List;
@@ -30,21 +32,17 @@ public class DebitCardUseCaseService implements CreateDebitCardUseCase,
     private final DebitCardRepositoryPort debitCardRepositoryPort;
 
     @Override
-    public Single<DebitCard> create(DebitCard request) {
+    public Single<DebitCard> create(CreateDebitCardCommand cmd) {
         log.info("Starting debit card creation. customerId={}, accountId={}",
-                request.getCustomerId(), request.getAccountId());
+                cmd.customerId(), cmd.accountId());
 
-        DebitCard debitCard = DebitCard.builder()
-                .customerId(request.getCustomerId())
-                .accountId(request.getAccountId())
-                .status(CardStatus.ACTIVE)
-                .primary(Boolean.TRUE.equals(request.getPrimary()))
-                .createdAt(Instant.now())
-                .updatedAt(Instant.now())
-                .build();
+        DebitCard debitCard= DebitCard.create(
+                cmd.customerId(),
+                cmd.accountId(),
+                CardNumberGenerator.generateCardNumber()
+        );
 
         return debitCardRepositoryPort.save(debitCard)
-
                 .doOnSuccess(response -> log.info(
                         "Debit card created successfully. cardId={}, customerId={}",
                         response.getId(), response.getCustomerId()));
@@ -79,23 +77,13 @@ public class DebitCardUseCaseService implements CreateDebitCardUseCase,
     }
 
     @Override
-    public Single<DebitCard> update(String id, DebitCard request) {
+    public Single<DebitCard> update(String id, UpdateDebitCardCommand cmd) {
         log.info("Starting debit card update. cardId={}", id);
 
         return debitCardRepositoryPort.findById(id)
                 .switchIfEmpty(Single.error(new BusinessException("Debit card not found.")))
                 .flatMap(existingCard -> {
-                    if (request.getStatus() != null) {
-                        existingCard.updateStatus(request.getStatus());
-                    }
-
-                    if (request.getPrimary() != null) {
-                        if (request.getPrimary()) {
-                            existingCard.setPrimary();
-                        } else {
-                            existingCard.removePrimary();
-                        }
-                    }
+                    existingCard.update(cmd.status(),cmd.primary());
 
                     return debitCardRepositoryPort.save(existingCard);
                 })

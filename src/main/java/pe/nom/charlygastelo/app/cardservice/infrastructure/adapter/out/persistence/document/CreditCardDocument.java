@@ -26,10 +26,10 @@ public class CreditCardDocument {
 
     @Indexed(unique = true)
     private String cardNumber;
-    private String cardToken;
-
-    private String holderName;
     private CardStatus status;
+
+    private BigDecimal creditLimit;
+    private BigDecimal availableCredit;
 
     private Instant createdAt;
     private Instant updatedAt;

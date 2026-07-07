@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import pe.nom.charlygastelo.app.cardservice.domain.exception.*;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.ErrorResponse;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.ErrorResponse;
 
 
 @RestControllerAdvice
@@ -49,6 +49,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex) {
+        ex.printStackTrace();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ErrorResponse("INTERNAL_SERVER_ERROR", ex.getMessage()));
     }

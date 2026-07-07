@@ -6,17 +6,19 @@ import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.command.CreateCreditCardCommand;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateCreditCardCommand;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
-import pe.nom.charlygastelo.app.cardservice.domain.model.CardStatus;
+import pe.nom.charlygastelo.app.cardservice.domain.model.CardNumberGenerator;
 import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCard;
 import pe.nom.charlygastelo.app.cardservice.domain.port.repository.CreditCardRepositoryPort;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.CreateCreditCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.DeleteCreditCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.FindCreditCardUseCase;
-import pe.nom.charlygastelo.app.cardservice.domain.port.usecase.UpdateCreditCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.CreateCreditCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.DeleteCreditCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.FindCreditCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.UpdateCreditCardUseCase;
 
 
-import java.time.Instant;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -30,17 +32,16 @@ public class CreditCardUseCaseService implements CreateCreditCardUseCase,
     private final CreditCardRepositoryPort creditCardRepositoryPort;
 
     @Override
-    public Single<CreditCard> create(CreditCard request) {
+    public Single<CreditCard> create(CreateCreditCardCommand cmd) {
         log.info("Starting credit card creation. customerId={}, creditId={}",
-                request.getCustomerId(), request.getCreditId());
+                cmd.customerId(), cmd.creditId());
 
-        CreditCard creditCard = CreditCard.builder()
-                .customerId(request.getCustomerId())
-                .creditId(request.getCreditId())
-                .status(CardStatus.ACTIVE)
-                .createdAt(Instant.now())
-                .updatedAt(Instant.now())
-                .build();
+        CreditCard creditCard = CreditCard.create(
+                cmd.customerId(),
+                cmd.creditId(),
+                BigDecimal.valueOf(1000),
+                CardNumberGenerator.generateCardNumber()
+        );
 
         return creditCardRepositoryPort.save(creditCard)
                 .doOnSuccess(response -> log.info(
@@ -78,15 +79,13 @@ public class CreditCardUseCaseService implements CreateCreditCardUseCase,
     }
 
     @Override
-    public Single<CreditCard> update(String id, CreditCard request) {
+    public Single<CreditCard> update(String id, UpdateCreditCardCommand cmd) {
         log.info("Starting credit card update. cardId={}", id);
 
         return creditCardRepositoryPort.findById(id)
                 .switchIfEmpty(Single.error(new BusinessException("Credit card not found.")))
                 .flatMap(existingCard -> {
-                    if (request.getStatus() != null) {
-                        existingCard.setStatus(request.getStatus());
-                    }
+                    existingCard.update(cmd.limit(),cmd.status());
 
                     return creditCardRepositoryPort.save(existingCard);
                 })

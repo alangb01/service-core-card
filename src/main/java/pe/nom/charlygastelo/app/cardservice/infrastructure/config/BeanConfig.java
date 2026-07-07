@@ -10,7 +10,7 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import pe.nom.charlygastelo.app.cardservice.domain.port.cache.CreditCardCachePort;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.cache.RedisCardCacheAdapter;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.cache.RedisCardCacheAdapter;
 
 @Configuration
 public class BeanConfig {

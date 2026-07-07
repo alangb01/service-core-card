@@ -14,10 +14,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.mongodb.core.index.Indexed;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 @Getter
 @Builder
@@ -26,22 +28,44 @@ import java.time.Instant;
 public class CreditCard {
 
     private String id;
-
     private String customerId;
-
     private String creditId;
 
+    @Indexed(unique = true)
     private String cardNumber;
-
     private CardStatus status;
 
     private BigDecimal creditLimit;
-
     private BigDecimal availableCredit;
 
     private Instant createdAt;
-
     private Instant updatedAt;
+
+    public static CreditCard create(String customerId, String creditId, BigDecimal limit, String cardNumber) {
+        Instant now = Instant.now();
+        return CreditCard.builder()
+                .id(UUID.randomUUID().toString())
+                .customerId(customerId)
+                .creditId(creditId)
+                .cardNumber(cardNumber)
+                .creditLimit(limit)
+                .availableCredit(limit)
+                .status(CardStatus.ACTIVE)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
+    }
+
+    public void update(BigDecimal newLimit, CardStatus newStatus) {
+        if (newLimit != null) {
+            this.creditLimit = newLimit;
+            this.availableCredit = newLimit;
+        }
+        if (newStatus != null) {
+            this.status = newStatus;
+        }
+        this.updatedAt = Instant.now();
+    }
 
     public boolean isActive() {
         return CardStatus.ACTIVE.equals(status);
