@@ -1,4 +1,4 @@
-package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.clients.dto;
+package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client.dto;
 
 public record CustomerResponse (
     String id,
@@ -6,7 +6,7 @@ public record CustomerResponse (
     String documentType,
     String documentNumber,
     String name,
-    String fullName,
+    String lastName,
     String email,
     String phone,
     boolean active,

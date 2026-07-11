@@ -9,7 +9,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pe.nom.charlygastelo.app.cardservice.domain.model.CardStatus;
-import pe.nom.charlygastelo.app.cardservice.domain.model.CardType;
+import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCardType;
+import pe.nom.charlygastelo.app.cardservice.domain.model.CustomerType;
 
 @Data
 @Builder
@@ -26,10 +27,15 @@ public class CreditCardDocument {
 
     @Indexed(unique = true)
     private String cardNumber;
-    private CardStatus status;
+    private String cvv;
 
-    private BigDecimal creditLimit;
+    private String currency;
+    private BigDecimal limit;
     private BigDecimal availableCredit;
+
+    private CreditCardType type;
+
+    private CardStatus status;
 
     private Instant createdAt;
     private Instant updatedAt;

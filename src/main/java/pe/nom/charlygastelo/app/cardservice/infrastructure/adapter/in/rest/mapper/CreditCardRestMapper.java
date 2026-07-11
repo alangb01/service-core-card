@@ -1,23 +1,39 @@
 package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.mapper;
 
-import org.mapstruct.Mapper;
-import pe.nom.charlygastelo.app.cardservice.application.usecase.command.CreateCreditCardCommand;
-import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateCreditCardCommand;
+import org.springframework.stereotype.Component;
 import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCard;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request.CreditCardCreateRequest;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request.CreditCardUpdateRequest;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.CreditCardResponse;
 
-@Mapper(componentModel = "spring")
-public interface CreditCardRestMapper {
+@Component
+public class CreditCardRestMapper {
 
-    // Domain → Response
-    CreditCardResponse toCreditCardResponse(CreditCard creditCard);
+    public CreditCardResponse toCreditCardResponse(CreditCard domain){
+        return new CreditCardResponse(
+                domain.getId(),
+                domain.getCustomerId(),
+                domain.getCreditId(),
+                domain.getCardNumber(),
+                domain.getType(),
+                domain.getStatus(),
+                domain.getCreatedAt(),
+                domain.getUpdatedAt()
+            );
+    }
 
+    public CreditCard toCreditCardDomain(CreditCardCreateRequest request) {
+        return CreditCard.builder()
+                .customerId(request.customerId())
+                .currency(request.currency())
+                .limit(request.limit())
+                .type(request.type())
+                .build();
+    }
 
-    // DTO → Command
-    CreateCreditCardCommand toCreateCreditCardCommand(CreditCardCreateRequest request);
+    public  CreditCard toCreditCardDomain(CreditCardUpdateRequest request) {
+        return new CreditCard(
 
-    UpdateCreditCardCommand toUpdateCreditCardCommand(CreditCardUpdateRequest request);
-
+            );
+    }
 }

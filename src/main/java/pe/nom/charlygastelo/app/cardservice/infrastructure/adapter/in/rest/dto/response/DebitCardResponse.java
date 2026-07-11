@@ -10,9 +10,7 @@ public record DebitCardResponse(
         String accountId,
         String cardNumber,
         CardStatus status,
-        Boolean primary,
         Instant createdAt,
         Instant updatedAt
-
 ) {
 }

@@ -1,6 +1,10 @@
 package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import pe.nom.charlygastelo.app.cardservice.domain.model.DebitCardType;
+
+import java.math.BigDecimal;
 
 public record DebitCardCreateRequest(
 
@@ -8,6 +12,12 @@ public record DebitCardCreateRequest(
         String customerId,
 
         @NotBlank(message = "Account ID is required.")
-        String accountId
+        String accountId,
+
+        @NotBlank(message = "Currency is required.")
+        String currency,
+
+        @NotNull(message = "Type is required.")
+        DebitCardType type
 ) {
 }

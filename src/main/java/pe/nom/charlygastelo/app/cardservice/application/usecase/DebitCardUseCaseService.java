@@ -24,29 +24,14 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class DebitCardUseCaseService implements CreateDebitCardUseCase,
+public class DebitCardUseCaseService implements
         FindDebitCardUseCase,
         UpdateDebitCardUseCase,
         DeleteDebitCardUseCase {
 
     private final DebitCardRepositoryPort debitCardRepositoryPort;
 
-    @Override
-    public Single<DebitCard> create(CreateDebitCardCommand cmd) {
-        log.info("Starting debit card creation. customerId={}, accountId={}",
-                cmd.customerId(), cmd.accountId());
 
-        DebitCard debitCard= DebitCard.create(
-                cmd.customerId(),
-                cmd.accountId(),
-                CardNumberGenerator.generateCardNumber()
-        );
-
-        return debitCardRepositoryPort.save(debitCard)
-                .doOnSuccess(response -> log.info(
-                        "Debit card created successfully. cardId={}, customerId={}",
-                        response.getId(), response.getCustomerId()));
-    }
 
     @Override
     public Maybe<DebitCard> findById(String id) {
@@ -77,13 +62,13 @@ public class DebitCardUseCaseService implements CreateDebitCardUseCase,
     }
 
     @Override
-    public Single<DebitCard> update(String id, UpdateDebitCardCommand cmd) {
+    public Single<DebitCard> update(String id, DebitCard cmd) {
         log.info("Starting debit card update. cardId={}", id);
 
         return debitCardRepositoryPort.findById(id)
                 .switchIfEmpty(Single.error(new BusinessException("Debit card not found.")))
                 .flatMap(existingCard -> {
-                    existingCard.update(cmd.status(),cmd.primary());
+                    existingCard.update(cmd.getStatus(),cmd.getPrimary());
 
                     return debitCardRepositoryPort.save(existingCard);
                 })

@@ -41,5 +41,9 @@ public class CardNumberGenerator {
 
         return (10 - (sum % 10)) % 10;
     }
+
+    public static String generateCvv() {
+        return String.valueOf((int) (Math.random() * 900 + 100));
+    }
 }
 

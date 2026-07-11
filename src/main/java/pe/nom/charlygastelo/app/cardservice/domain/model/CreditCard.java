@@ -1,24 +1,17 @@
 package pe.nom.charlygastelo.app.cardservice.domain.model;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.springframework.data.mongodb.core.index.Indexed;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
 
-import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.UUID;
 
 @Getter
@@ -33,32 +26,35 @@ public class CreditCard {
 
     @Indexed(unique = true)
     private String cardNumber;
+    private String cvv;
     private CardStatus status;
 
-    private BigDecimal creditLimit;
+    private String currency;
+    private BigDecimal limit;
     private BigDecimal availableCredit;
+
+    private CreditCardType type;
 
     private Instant createdAt;
     private Instant updatedAt;
 
-    public static CreditCard create(String customerId, String creditId, BigDecimal limit, String cardNumber) {
+    public static CreditCard create(String customerId,  BigDecimal limit, String currency, CreditCardType type) {
         Instant now = Instant.now();
         return CreditCard.builder()
                 .id(UUID.randomUUID().toString())
                 .customerId(customerId)
-                .creditId(creditId)
-                .cardNumber(cardNumber)
-                .creditLimit(limit)
+                .type(type)
+                .limit(limit)
+                .currency(currency)
                 .availableCredit(limit)
                 .status(CardStatus.ACTIVE)
                 .createdAt(now)
-                .updatedAt(now)
                 .build();
     }
 
     public void update(BigDecimal newLimit, CardStatus newStatus) {
         if (newLimit != null) {
-            this.creditLimit = newLimit;
+            this.limit = newLimit;
             this.availableCredit = newLimit;
         }
         if (newStatus != null) {
@@ -94,8 +90,8 @@ public class CreditCard {
 
         this.availableCredit = this.availableCredit.add(amount);
 
-        if (this.availableCredit.compareTo(this.creditLimit) > 0) {
-            this.availableCredit = this.creditLimit;
+        if (this.availableCredit.compareTo(this.limit) > 0) {
+            this.availableCredit = this.limit;
         }
 
         this.updatedAt = Instant.now();
@@ -110,4 +106,11 @@ public class CreditCard {
         this.status = CardStatus.ACTIVE;
         this.updatedAt = Instant.now();
     }
+
+    public CreditCard withCreditId(String creditId) {
+        this.creditId = creditId;
+        this.updatedAt = Instant.now();
+        return this;
+    }
+
 }

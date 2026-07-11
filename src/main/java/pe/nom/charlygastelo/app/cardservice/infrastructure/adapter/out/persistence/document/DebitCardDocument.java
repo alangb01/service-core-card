@@ -8,7 +8,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import pe.nom.charlygastelo.app.cardservice.domain.model.CardStatus;
-import pe.nom.charlygastelo.app.cardservice.domain.model.CardType;
+import pe.nom.charlygastelo.app.cardservice.domain.model.DebitCardType;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -27,9 +27,11 @@ public class DebitCardDocument {
     private String accountId;
     @Indexed(unique = true)
     private String cardNumber;
-    private String cardToken;
-    private CardStatus status;
+    private String cvv;
+    private String currency;
     private Boolean primary;
+    private DebitCardType type;
+    private CardStatus status;
     private Instant createdAt;
     private Instant updatedAt;
 }

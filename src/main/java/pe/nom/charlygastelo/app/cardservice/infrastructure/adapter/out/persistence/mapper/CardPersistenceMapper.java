@@ -15,8 +15,11 @@ public class CardPersistenceMapper {
                 .customerId(card.getCustomerId())
                 .creditId(card.getCreditId())
                 .cardNumber(card.getCardNumber())
+                .cvv(card.getCvv())
+                .currency(card.getCurrency())
                 .status(card.getStatus())
-                .creditLimit(card.getCreditLimit())
+                .limit(card.getLimit())
+                .type(card.getType())
                 .availableCredit(card.getAvailableCredit())
                 .createdAt(card.getCreatedAt())
                 .updatedAt(card.getUpdatedAt())
@@ -29,9 +32,12 @@ public class CardPersistenceMapper {
                 document.getCustomerId(),
                 document.getCreditId(),
                 document.getCardNumber(),
+                document.getCvv(),
                 document.getStatus(),
-                document.getCreditLimit(),
+                document.getCurrency(),
+                document.getLimit(),
                 document.getAvailableCredit(),
+                document.getType(),
                 document.getCreatedAt(),
                 document.getUpdatedAt()
         );
@@ -43,8 +49,11 @@ public class CardPersistenceMapper {
                 .customerId(card.getCustomerId())
                 .accountId(card.getAccountId())
                 .cardNumber(card.getCardNumber())
+                .cvv(card.getCvv())
+                .currency(card.getCurrency())
                 .status(card.getStatus())
                 .primary(card.getPrimary())
+                .type(card.getType())
                 .createdAt(card.getCreatedAt())
                 .updatedAt(card.getUpdatedAt())
                 .build();
@@ -57,7 +66,10 @@ public class CardPersistenceMapper {
                 .customerId(document.getCustomerId())
                 .accountId(document.getAccountId())
                 .cardNumber(document.getCardNumber())
+                .cvv(document.getCvv())
+                .currency(document.getCurrency())
                 .primary(document.getPrimary())
+                .type(document.getType())
                 .status(document.getStatus())
                 .createdAt(document.getCreatedAt())
                 .updatedAt(document.getUpdatedAt())

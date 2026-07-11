@@ -18,5 +18,6 @@ public class Account {
     private AccountType type;
     private BigDecimal balance;
     private boolean active;
+    private String status;
 
 }

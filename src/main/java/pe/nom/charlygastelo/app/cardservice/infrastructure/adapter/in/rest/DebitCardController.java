@@ -4,8 +4,10 @@ import io.reactivex.rxjava3.core.Single;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.*;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.command.CreateDebitCardCommand;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateDebitCardCommand;
@@ -14,8 +16,11 @@ import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.CreateDe
 import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.DeleteDebitCardUseCase;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.FindDebitCardUseCase;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.UpdateDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCard;
+import pe.nom.charlygastelo.app.cardservice.domain.model.DebitCard;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.ApiResponse;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request.DebitCardCreateRequest;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.CreditCardResponse;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.DebitCardResponse;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request.DebitCardUpdateRequest;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.mapper.DebitCardRestMapper;
@@ -39,13 +44,16 @@ public class DebitCardController {
 
     @PostMapping
     public Single<ResponseEntity<ApiResponse<DebitCardResponse>>> create(
-            @Valid @RequestBody DebitCardCreateRequest request) {
+            @Valid @RequestBody DebitCardCreateRequest debitCardRequest,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
 
         log.info("Creating debit card. customerId={}, accountId={}",
-                request.customerId(), request.accountId());
+                debitCardRequest.customerId(), debitCardRequest.accountId());
 
-        CreateDebitCardCommand cmd=mapper.toCreateDebitCardCommand(request);
-        return createDebitCardUseCase.create(cmd)
+        DebitCard debitCard=mapper.toDebitCardDomain(debitCardRequest);
+        System.out.println(debitCard);
+
+        return createDebitCardUseCase.execute(debitCard, token)
                 .map(data -> ResponseEntity.status(HttpStatus.CREATED)
                         .body(ApiResponse.<DebitCardResponse>builder()
                                 .code("DEBIT_CARD_CREATED")
@@ -126,7 +134,7 @@ public class DebitCardController {
 
         log.info("Updating debit card. cardId={}", id);
 
-        UpdateDebitCardCommand cmd=mapper.toUpdateDebitCardCommand(request);
+        DebitCard cmd=mapper.toDebitCardDomain(request);
         return updateDebitCardUseCase.update(id, cmd)
                 .map(data -> ResponseEntity.ok(
                         ApiResponse.<DebitCardResponse>builder()
@@ -148,5 +156,12 @@ public class DebitCardController {
                                 .message("Debit card deleted successfully.")
                                 .timestamp(Instant.now())
                                 .build())));
+    }
+
+    @GetMapping("/{id}/balance")
+    public Single<ResponseEntity<DebitCardResponse>> balance(
+            @PathVariable String id) {
+
+        return Single.error(new RuntimeException("Not implemented"));
     }
 }

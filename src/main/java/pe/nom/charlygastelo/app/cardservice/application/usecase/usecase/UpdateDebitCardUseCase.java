@@ -5,5 +5,5 @@ import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateDe
 import pe.nom.charlygastelo.app.cardservice.domain.model.DebitCard;
 
 public interface UpdateDebitCardUseCase {
-    Single<DebitCard> update(String id, UpdateDebitCardCommand request);
+    Single<DebitCard> update(String id, DebitCard request);
 }

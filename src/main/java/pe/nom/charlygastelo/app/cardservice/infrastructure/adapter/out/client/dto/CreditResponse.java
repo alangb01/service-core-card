@@ -1,15 +1,17 @@
-package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.clients.dto;
+package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public record AccountResponse(
+public record CreditResponse(
     String id,
     String customerId,
     String number,
     String type,
-    BigDecimal balance,
     String currency,
+    BigDecimal balance,
+    BigDecimal limit,
+    BigDecimal available,
     LocalDateTime createdAt,
     LocalDateTime updatedAt,
     LocalDateTime closedAt,

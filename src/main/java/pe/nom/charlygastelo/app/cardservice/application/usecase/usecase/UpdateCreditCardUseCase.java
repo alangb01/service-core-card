@@ -5,5 +5,5 @@ import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateCr
 import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCard;
 
 public interface UpdateCreditCardUseCase {
-    Single<CreditCard> update(String id, UpdateCreditCardCommand request);
+    Single<CreditCard> update(String id, CreditCard request);
 }

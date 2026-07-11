@@ -1,5 +1,6 @@
 package pe.nom.charlygastelo.app.cardservice.domain.port.repository;
 
+import io.micrometer.core.instrument.config.MeterFilter;
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Maybe;
@@ -23,4 +24,6 @@ public interface CreditCardRepositoryPort {
     Single<List<CreditCard>> findByCustomerId(String customerId);
 
     Completable deleteById(String id);
+
+    Single<Long> countByCustomerId(String customerId);
 }

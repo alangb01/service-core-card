@@ -1,4 +1,4 @@
-package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.clients;
+package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client;
 
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
@@ -14,8 +14,8 @@ import pe.nom.charlygastelo.app.cardservice.domain.exception.CustomerNotFoundExc
 import pe.nom.charlygastelo.app.cardservice.domain.exception.CustomerServiceException;
 import pe.nom.charlygastelo.app.cardservice.domain.model.Customer;
 import pe.nom.charlygastelo.app.cardservice.domain.port.client.CustomerClientPort;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.clients.dto.CustomerResponse;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.clients.mapper.CustomerClientMapper;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client.dto.CustomerResponse;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client.mapper.CustomerClientMapper;
 
 @Component
 public class CustomerClientAdapter implements CustomerClientPort {
@@ -33,9 +33,9 @@ public class CustomerClientAdapter implements CustomerClientPort {
     @TimeLimiter(name = "customerservice")
     @Retry(name = "customerservice")
     @Override
-    public Single<Customer> getById(String customerId, String token) {
+    public Single<Customer> getCustomerById(String customerId, String token) {
 
-        System.out.println("[CustomerClient] getById: customerId"+customerId);
+        System.out.println("[CustomerClient] getCustomerById: customerId "+customerId);
         return Single.fromPublisher(
                 webClient.get()
                         .uri("/customers/{id}", customerId)

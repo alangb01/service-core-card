@@ -4,16 +4,17 @@ import io.reactivex.rxjava3.core.Single;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.*;
-import pe.nom.charlygastelo.app.cardservice.application.usecase.command.CreateCreditCardCommand;
-import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateCreditCardCommand;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.CreateCreditCardUseCase;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.DeleteCreditCardUseCase;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.FindCreditCardUseCase;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.UpdateCreditCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCard;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request.CreditCardCreateRequest;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.request.CreditCardUpdateRequest;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.ApiResponse;
@@ -38,14 +39,15 @@ public class CreditCardController {
 
     @PostMapping
     public Single<ResponseEntity<ApiResponse<CreditCardResponse>>> create(
-            @Valid @RequestBody CreditCardCreateRequest request) {
+            @Valid @RequestBody CreditCardCreateRequest creditCardRequest,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String token
+        ) {
 
-        log.info("Creating credit card. customerId={}, creditId={}",
-                request.customerId(), request.creditId());
+        log.info("Creating credit card. customerId={}",
+                creditCardRequest.customerId());
 
-        CreateCreditCardCommand cmd = mapper.toCreateCreditCardCommand(request);
-
-        return createCreditCardUseCase.create(cmd)
+        CreditCard creditCard = mapper.toCreditCardDomain(creditCardRequest);
+        return createCreditCardUseCase.execute(creditCard, token)
                 .map(card -> ResponseEntity.status(HttpStatus.CREATED)
                         .body(ApiResponse.<CreditCardResponse>builder()
                                 .code("CREDIT_CARD_CREATED")
@@ -90,11 +92,10 @@ public class CreditCardController {
     @PutMapping("/{id}")
     public Single<ResponseEntity<ApiResponse<CreditCardResponse>>> update(
             @PathVariable String id,
-            @Valid @RequestBody CreditCardUpdateRequest request) {
+            @Valid @RequestBody CreditCardUpdateRequest creditCardrequest) {
 
-        UpdateCreditCardCommand cmd = mapper.toUpdateCreditCardCommand(request);
-
-        return updateCreditCardUseCase.update(id, cmd)
+        CreditCard cardRequest = mapper.toCreditCardDomain(creditCardrequest);
+        return updateCreditCardUseCase.update(id, cardRequest)
                 .map(card -> ResponseEntity.ok(
                         ApiResponse.<CreditCardResponse>builder()
                                 .code("CREDIT_CARD_UPDATED")
@@ -114,5 +115,12 @@ public class CreditCardController {
                                 .message("Credit card deleted successfully.")
                                 .timestamp(Instant.now())
                                 .build())));
+    }
+
+    @GetMapping("/{id}/balance")
+    public Single<ResponseEntity<CreditCardResponse>> balance(
+            @PathVariable String id) {
+
+        return Single.error(new RuntimeException("Not implemented"));
     }
 }

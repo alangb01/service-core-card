@@ -5,5 +5,5 @@ import io.reactivex.rxjava3.core.Single;
 import pe.nom.charlygastelo.app.cardservice.domain.model.Customer;
 
 public interface CustomerClientPort {
-    Single<Customer> getById(String id, String token);
+    Single<Customer> getCustomerById(String id, String token);
 }

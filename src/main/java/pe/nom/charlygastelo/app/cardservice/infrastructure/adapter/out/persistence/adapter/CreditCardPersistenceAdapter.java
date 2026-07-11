@@ -85,4 +85,13 @@ public class CreditCardPersistenceAdapter implements CreditCardRepositoryPort {
                 repository.deleteById(id)
         );
     }
+
+    @Override
+    public Single<Long> countByCustomerId(String customerId) {
+        return Single.fromPublisher(
+            repository.countByCustomerId(customerId)
+        );
+    }
+
+
 }
