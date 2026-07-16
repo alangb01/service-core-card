@@ -8,6 +8,5 @@ import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client.dt
 
 @Mapper(componentModel = "spring")
 public interface AccountClientMapper {
-//     @Mapping(target = "status", source = "status")
      Account toAccountDomain(AccountResponse response);
 }

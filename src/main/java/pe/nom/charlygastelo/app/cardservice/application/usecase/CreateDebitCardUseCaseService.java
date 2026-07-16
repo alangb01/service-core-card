@@ -1,18 +1,18 @@
 package pe.nom.charlygastelo.app.cardservice.application.usecase;
 
+import org.springframework.stereotype.Service;
 import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import pe.nom.charlygastelo.app.cardservice.application.usecase.command.CreateDebitCardCommand;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.CreateDebitCardUseCase;
+import pe.nom.charlygastelo.app.cardservice.domain.exception.AccountNotFoundException;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
+import pe.nom.charlygastelo.app.cardservice.domain.exception.CustomerNotFoundException;
 import pe.nom.charlygastelo.app.cardservice.domain.model.*;
-import pe.nom.charlygastelo.app.cardservice.domain.port.cache.DebitCardCachePort;
 import pe.nom.charlygastelo.app.cardservice.domain.port.client.AccountClientPort;
 import pe.nom.charlygastelo.app.cardservice.domain.port.client.CustomerClientPort;
 import pe.nom.charlygastelo.app.cardservice.domain.port.repository.DebitCardRepositoryPort;
-import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.event.CardEventProducer;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.event.DebitCardEventProducer;
 
 import java.time.Instant;
 
@@ -23,8 +23,7 @@ public class CreateDebitCardUseCaseService implements CreateDebitCardUseCase {
     private final CustomerClientPort customerClient;
     private final AccountClientPort accountClient;
     private final DebitCardRepositoryPort repository;
-    private final DebitCardCachePort redisCatalog;
-    private final CardEventProducer eventProducer;
+    private final DebitCardEventProducer eventProducer;
 
     public Single<DebitCard> execute(DebitCard request, String token) {
 
@@ -36,7 +35,8 @@ public class CreateDebitCardUseCaseService implements CreateDebitCardUseCase {
                 .flatMap(account -> validateAccountType(account))
                 .flatMap(ignore -> generateCard(request))
                 .flatMap(repository::save)
-                .flatMap(saved -> publishEvent(saved).map(x -> saved))
+                .flatMap(saved -> eventProducer.publishDebitCardCreated(saved)
+                        .andThen(Single.just(saved)))
                 .doOnSuccess(card ->
                         log.info("[CreateDebitCardUseCase] Debit card created successfully. cardId={}, accountId={}",
                                 card.getId(), card.getAccountId()))
@@ -47,7 +47,11 @@ public class CreateDebitCardUseCaseService implements CreateDebitCardUseCase {
 
     private Single<Customer> validateCustomerExists(String customerId, String token) {
         return customerClient.getCustomerById(customerId, token)
-                .doOnSuccess(c -> log.debug("[CreateDebitCardUseCase] Customer exists. id={}", customerId));
+                .doOnSuccess(c -> log.debug("[CreateDebitCardUseCase] Customer exists. id={}", customerId))
+                .onErrorResumeNext(error -> {
+                    log.error("[CreateDebitCardUseCase] Customer not found. id={}", customerId, error);
+                    return Single.error(new CustomerNotFoundException("Customer not found"));
+                });
     }
 
     private Single<Account> validateAccountExists(String accountId, String token) {
@@ -59,11 +63,15 @@ public class CreateDebitCardUseCaseService implements CreateDebitCardUseCase {
                     }
                     return Single.just(account);
                 })
-                .doOnSuccess(a -> log.debug("[CreateDebitCardUseCase] Account exists and active. id={}", accountId));
+                .doOnSuccess(a -> log.debug("[CreateDebitCardUseCase] Account exists and active. " +
+                        "id={}", accountId))
+                .onErrorResumeNext(error -> {
+                    log.error("[CreateDebitCardUseCase] Account not found. id={}", accountId, error);
+                    return Single.error(new AccountNotFoundException("Account not found"));
+                });
     }
 
     private Single<Boolean> validateAccountType(Account account) {
-
         if (account.getType().equals(AccountType.FIXED_TERM)) {
             return Single.error(new BusinessException("Fixed term accounts cannot have debit cards"));
         }
@@ -83,7 +91,4 @@ public class CreateDebitCardUseCaseService implements CreateDebitCardUseCase {
         return Single.just(card);
     }
 
-    private Single<DebitCard> publishEvent(DebitCard card) {
-        return eventProducer.publishDebitCardCreated(card).andThen(Single.just(card));
-    }
 }

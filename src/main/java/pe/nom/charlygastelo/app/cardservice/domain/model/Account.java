@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Getter
 @Builder
@@ -17,6 +18,10 @@ public class Account {
     private String number;
     private AccountType type;
     private BigDecimal balance;
+    private String currency;
+    private Instant createdAt;
+    private Instant updatedAt;
+    private Instant closedAt;
     private boolean active;
     private String status;
 

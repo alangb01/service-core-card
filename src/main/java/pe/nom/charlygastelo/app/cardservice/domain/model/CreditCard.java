@@ -1,15 +1,12 @@
 package pe.nom.charlygastelo.app.cardservice.domain.model;
 
 import java.math.BigDecimal;
-
+import java.time.Instant;
+import org.springframework.data.mongodb.core.index.Indexed;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
-
-import org.springframework.data.mongodb.core.index.Indexed;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
 
 import java.util.UUID;
@@ -112,5 +109,48 @@ public class CreditCard {
         this.updatedAt = Instant.now();
         return this;
     }
+
+    public CreditCard charge(BigDecimal amount) {
+
+        if (!CardStatus.ACTIVE.equals(status)) {
+            throw new BusinessException("Card is not active");
+        }
+
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("Charge amount must be greater than zero");
+        }
+
+        if (availableCredit.compareTo(amount) < 0) {
+            throw new BusinessException("Insufficient available credit");
+        }
+
+        this.availableCredit = this.availableCredit.subtract(amount);
+        this.updatedAt = Instant.now();
+
+        return this;
+    }
+
+    public CreditCard payment(BigDecimal amount) {
+
+        if (!CardStatus.ACTIVE.equals(status)) {
+            throw new BusinessException("Card is not active");
+        }
+
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("Payment amount must be greater than zero");
+        }
+
+        // No puede exceder el límite total
+        BigDecimal newAvailable = this.availableCredit.add(amount);
+        if (newAvailable.compareTo(this.limit) > 0) {
+            throw new BusinessException("Payment exceeds credit card limit");
+        }
+
+        this.availableCredit = newAvailable;
+        this.updatedAt = Instant.now();
+
+        return this;
+    }
+
 
 }

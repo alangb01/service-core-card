@@ -1,7 +1,9 @@
 package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.handler;
 
+import org.apache.kafka.common.security.oauthbearer.internals.secured.ValidateException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -45,6 +47,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleCardInactive(CardInactiveException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse("DOCUMENT_ALREADY_EXISTS", ex.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidateException(MethodArgumentNotValidException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse("VALIDATE_EXCEPTION", ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
