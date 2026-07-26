@@ -8,3 +8,9 @@ spring:
 client:
   movement-service:
     base-url: "http://localhost:9086"
+
+logging:
+  level:
+#    org.springframework.web.reactive.function.client: DEBUG
+    reactor.netty.http.client: DEBUG
+#    reactor.netty: DEBUG

@@ -5,6 +5,7 @@ import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import pe.nom.charlygastelo.app.cardservice.domain.exception.BusinessException;
 import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCard;
@@ -16,7 +17,7 @@ import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.UpdateCr
 
 import java.util.List;
 
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
 public class CreditCardUseCaseService implements

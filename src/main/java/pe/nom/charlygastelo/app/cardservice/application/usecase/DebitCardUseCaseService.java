@@ -5,6 +5,7 @@ import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.command.CreateDebitCardCommand;
 import pe.nom.charlygastelo.app.cardservice.application.usecase.command.UpdateDebitCardCommand;
@@ -21,7 +22,7 @@ import pe.nom.charlygastelo.app.cardservice.application.usecase.usecase.UpdateDe
 import java.time.Instant;
 import java.util.List;
 
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
 public class DebitCardUseCaseService implements
@@ -30,8 +31,6 @@ public class DebitCardUseCaseService implements
         DeleteDebitCardUseCase {
 
     private final DebitCardRepositoryPort debitCardRepositoryPort;
-
-
 
     @Override
     public Maybe<DebitCard> findById(String id) {

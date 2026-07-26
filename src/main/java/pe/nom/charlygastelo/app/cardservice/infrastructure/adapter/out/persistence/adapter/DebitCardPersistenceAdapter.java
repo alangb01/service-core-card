@@ -4,6 +4,7 @@ import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import pe.nom.charlygastelo.app.cardservice.domain.model.DebitCard;
 import pe.nom.charlygastelo.app.cardservice.domain.port.repository.DebitCardRepositoryPort;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
+@Slf4j
 public class DebitCardPersistenceAdapter implements DebitCardRepositoryPort {
 
     private final DebitCardMongoRepository repository;
@@ -29,6 +31,7 @@ public class DebitCardPersistenceAdapter implements DebitCardRepositoryPort {
 
     @Override
     public Maybe<DebitCard> findById(String id) {
+        log.info("Finding debit card by id: {}", id);
         return Maybe.fromPublisher(
                 repository.findById(id)
                         .map(mapper::toDomain)

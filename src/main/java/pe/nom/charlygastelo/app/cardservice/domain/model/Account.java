@@ -22,7 +22,7 @@ public class Account {
     private Instant createdAt;
     private Instant updatedAt;
     private Instant closedAt;
-    private boolean active;
+    private Boolean active;
     private String status;
 
 }

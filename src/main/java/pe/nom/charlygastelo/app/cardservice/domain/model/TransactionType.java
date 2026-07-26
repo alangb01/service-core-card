@@ -8,6 +8,11 @@ public enum TransactionType {
     DEBIT_CARD_PAYMENT,
     DEBIT_CARD_PURCHASE,
 
+
+    YANKI_PAYMENT,
+    YANKI_RECEIVE,
+    YANKI_SEND,
+
     OTHER;
 
 

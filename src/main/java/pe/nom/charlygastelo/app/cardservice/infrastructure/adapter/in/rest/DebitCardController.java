@@ -80,9 +80,7 @@ public class DebitCardController {
     @GetMapping("/{id}")
     public Single<ResponseEntity<ApiResponse<DebitCardResponse>>> findById(
             @PathVariable String id) {
-
         log.debug("Finding debit card by id. cardId={}", id);
-
         return findDebitCardUseCase.findById(id)
                 .map(data -> ResponseEntity.ok(
                         ApiResponse.<DebitCardResponse>builder()

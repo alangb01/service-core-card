@@ -22,8 +22,14 @@ public class CreatedCardTransactionUseCase {
 //                 CREDIT_CARD_INTEREST,
                  CREDIT_CARD_PAYMENT,
 
+                 //DEBIT CARD
                  DEBIT_CARD_PAYMENT,
-                 DEBIT_CARD_PURCHASE -> true;
+                 DEBIT_CARD_PURCHASE,
+                 //YANKI
+                 YANKI_PAYMENT,
+                 YANKI_SEND,
+                 YANKI_RECEIVE
+                    -> true;
             default -> false;
         };
     }
@@ -41,6 +47,8 @@ public class CreatedCardTransactionUseCase {
             case DEBIT_CARD_PAYMENT -> debitCardPaymentUseCase.execute(tx);
 
             case DEBIT_CARD_PURCHASE -> debitCardPurchaseUseCase.execute(tx);
+
+//            case YANKI_PAYMENT -> yankiPaymentUseCase.execute(tx);
 
             default -> {
                 log.warn("[ACCOUNT] txId={} type={} ignored (not account responsibility)", tx.id(), tx.type());

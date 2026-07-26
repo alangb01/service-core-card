@@ -2,6 +2,8 @@ package pe.nom.charlygastelo.app.cardservice.application.usecase;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +21,7 @@ import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.event.Cre
 
 
 
-@Service
+@Component
 @Slf4j
 @RequiredArgsConstructor
 public class CreateCreditCardUseCaseService implements CreateCreditCardUseCase {

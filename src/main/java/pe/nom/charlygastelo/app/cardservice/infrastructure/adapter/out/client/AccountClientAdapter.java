@@ -2,6 +2,7 @@ package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client;
 
 
 import io.reactivex.rxjava3.core.Single;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,7 @@ import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client.ex
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client.mapper.AccountClientMapper;
 
 @Component
+@Slf4j
 public class AccountClientAdapter implements AccountClientPort {
     private final WebClient webClient;
     private final AccountClientMapper mapper;
@@ -30,15 +32,14 @@ public class AccountClientAdapter implements AccountClientPort {
                                 AccountClientMapper mapper) {
         this.webClient = builder.baseUrl(baseUrl).build();
         this.mapper = mapper;
-        System.out.println(baseUrl);
     }
 
-    @CircuitBreaker(name = "accountservice", fallbackMethod = "fallbackAccount")
-    @TimeLimiter(name = "accountservice")
-    @Retry(name = "accountservice")
+    @CircuitBreaker(name = "account-service", fallbackMethod = "fallbackAccount")
+    @TimeLimiter(name = "account-service")
+    @Retry(name = "account-service")
     @Override
     public Single<Account> getAccountById(String accountId, String token) {
-        System.out.println("[AccountClient] getAccountById: accountId "+accountId);
+        log.debug("[AccountClient] getAccountById: accountId {} token {} ",accountId, token);
         return Single.fromPublisher(
                         webClient.get()
                                 .uri("/accounts/{id}", accountId)

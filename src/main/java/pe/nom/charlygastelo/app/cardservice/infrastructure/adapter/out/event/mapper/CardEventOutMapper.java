@@ -1,7 +1,10 @@
 package pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.event.mapper;
 
-import lombok.extern.slf4j.Slf4j;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
+import lombok.extern.slf4j.Slf4j;
 import pe.nom.charlygastelo.app.cardservice.domain.model.CardStatus;
 import pe.nom.charlygastelo.app.cardservice.domain.model.CreditCard;
 import pe.nom.charlygastelo.app.cardservice.domain.model.DebitCard;
@@ -11,11 +14,6 @@ import pe.nom.charlygastelo.app.shared.avro.CreditCardStatusChangedEvent;
 import pe.nom.charlygastelo.app.shared.avro.DebitCardCreatedEvent;
 import pe.nom.charlygastelo.app.shared.avro.DebitCardStatusChangedEvent;
 import pe.nom.charlygastelo.app.shared.avro.dto.*;
-
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.UUID;
-
 
 @Component
 @Slf4j
@@ -149,6 +147,43 @@ public class CardEventOutMapper {
 
                 .setAmount(transaction.amount().doubleValue())
                 .setAvailableCredit(creditCard.getAvailableCredit().doubleValue())
+
+                .build();
+    }
+
+    public DebitCardResponseEvent toDebitCardResponseEvent(String correlationId, DebitCard debitCard) {
+        return DebitCardResponseEvent.newBuilder()
+                .setEventId(UUID.randomUUID().toString())
+                .setEventType("DEBIT_CARD_RESPONSE")
+                .setOccurredAt(Instant.now().toString())
+                .setVersion("1.0")
+                .setSource("card-service")
+
+                .setCorrelationId(correlationId)
+
+                .setFound(true)
+                .setDebitCard(new pe.nom.charlygastelo.app.shared.avro.dto.DebitCard(
+                        debitCard.getId(),
+                        debitCard.getAccountId(),
+                        debitCard.getCustomerId(),
+                        debitCard.getType().name(),
+                        debitCard.getStatus().name()
+                    ))
+                .build();
+    }
+
+    public DebitCardResponseEvent toDebitCardNotFoundResponseEvent(String correlationId, String reason) {
+        return DebitCardResponseEvent.newBuilder()
+                .setEventId(UUID.randomUUID().toString())
+                .setEventType("DEBIT_CARD_RESPONSE")
+                .setOccurredAt(Instant.now().toString())
+                .setVersion("1.0")
+                .setSource("card-service")
+
+                .setCorrelationId(correlationId)
+
+                .setFound(false)
+                .setError(reason)
 
                 .build();
     }

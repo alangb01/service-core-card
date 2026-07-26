@@ -1,5 +1,6 @@
 package pe.nom.charlygastelo.app.cardservice.application.usecase;
 
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import io.reactivex.rxjava3.core.Single;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,7 @@ import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.event.Deb
 
 import java.time.Instant;
 
-@Service
+@Component
 @Slf4j
 @RequiredArgsConstructor
 public class CreateDebitCardUseCaseService implements CreateDebitCardUseCase {
@@ -57,7 +58,7 @@ public class CreateDebitCardUseCaseService implements CreateDebitCardUseCase {
     private Single<Account> validateAccountExists(String accountId, String token) {
         return accountClient.getAccountById(accountId, token)
                 .flatMap(account -> {
-                    System.out.println("status "+account.getStatus());
+                    log.debug("status {} {}",account.getNumber(), account.getStatus());
                     if (!"ACTIVE".equals(account.getStatus())) {
                         return Single.error(new BusinessException("Account is not active"));
                     }

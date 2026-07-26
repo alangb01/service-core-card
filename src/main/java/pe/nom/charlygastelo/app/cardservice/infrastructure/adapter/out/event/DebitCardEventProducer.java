@@ -16,6 +16,7 @@ import pe.nom.charlygastelo.app.shared.avro.DebitCardCreatedEvent;
 import pe.nom.charlygastelo.app.shared.avro.DebitCardStatusChangedEvent;
 import pe.nom.charlygastelo.app.shared.avro.dto.DebitCardPaymentOccurredEvent;
 import pe.nom.charlygastelo.app.shared.avro.dto.DebitCardPurchaseOccurredEvent;
+import pe.nom.charlygastelo.app.shared.avro.dto.DebitCardResponseEvent;
 
 @Component
 @Slf4j
@@ -45,6 +46,9 @@ public class DebitCardEventProducer extends BaseEventProducer
     @Value("${topic.debit-card-payment-occurred}")
     private String debitCardPaymentOccurredTopic;
 
+    @Value("${topic.debit-card-response}")
+    private String debitCardResponseTopic;
+
     @Override
     public Completable publishDebitCardCreated(DebitCard debitCard) {
         log.info("Publishing debit card created event. cardId={}, customerId={}",
@@ -63,6 +67,20 @@ public class DebitCardEventProducer extends BaseEventProducer
         DebitCardStatusChangedEvent event = mapper.toDebitStatusChangedEvent(debitCard, previousStatus);
 
         return publish(debitCardUpdatedStatusTopic, debitCard.getId(), event);
+    }
+
+    @Override
+    public Completable publishDebitCardResponse(String correlationId, DebitCard debitCard) {
+        DebitCardResponseEvent event = mapper.toDebitCardResponseEvent(correlationId,debitCard);
+
+        return publish(debitCardResponseTopic, debitCard.getId(), event);
+    }
+
+    @Override
+    public Completable publishDebitCardNotFoundResponse(String correlationId, String debitCardId, String reason) {
+        DebitCardResponseEvent event= mapper.toDebitCardNotFoundResponseEvent(correlationId,reason);
+
+        return publish(debitCardResponseTopic, debitCardId, event);
     }
 
     @Override
