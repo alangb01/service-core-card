@@ -59,4 +59,17 @@ public record Transaction(
         validateAmount();
     }
 
+    public void validateForYankiSendPayment() {
+        if (this.type!=TransactionType.YANKI_SEND ) {
+            throw new BusinessException("Invalid transaction type for debit card send payment");
+        }
+        validateAmount();
+    }
+
+    public void validateForYankiReceivePayment() {
+        if (this.type!=TransactionType.YANKI_RECEIVE ) {
+            throw new BusinessException("Invalid transaction type for debit card receive payment");
+        }
+        validateAmount();
+    }
 }

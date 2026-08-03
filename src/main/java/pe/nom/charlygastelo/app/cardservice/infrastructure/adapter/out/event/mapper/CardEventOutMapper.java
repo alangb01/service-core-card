@@ -187,4 +187,23 @@ public class CardEventOutMapper {
 
                 .build();
     }
+
+    public DebitCardAccountsResolvedEvent toDebitCardAccountsResolvedEvent( Transaction transaction, DebitCard sourceDebitCard, DebitCard targetDebitCard) {
+        return DebitCardAccountsResolvedEvent.newBuilder()
+                .setEventId(UUID.randomUUID().toString())
+                .setEventType("DEBIT_CARD_ACCOUNTS_RESOLVED_RESPONSE")
+                .setOccurredAt(Instant.now().toString())
+                .setVersion("1.0")
+                .setSource("card-service")
+
+                .setCorrelationId("")
+
+                .setTransactionId(transaction.id())
+                .setSourceDebitCardId(sourceDebitCard.getId())
+                .setTargetDebitCardId(targetDebitCard.getId())
+                .setSourceAccountId(sourceDebitCard.getAccountId())
+                .setTargetAccountId(targetDebitCard.getAccountId())
+                .setAmount(transaction.amount().toString())
+                .build();
+    }
 }

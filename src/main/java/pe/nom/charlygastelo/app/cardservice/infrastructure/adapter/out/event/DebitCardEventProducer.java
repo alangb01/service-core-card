@@ -14,6 +14,7 @@ import pe.nom.charlygastelo.app.cardservice.domain.port.event.DebitCardEventProd
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.event.mapper.CardEventOutMapper;
 import pe.nom.charlygastelo.app.shared.avro.DebitCardCreatedEvent;
 import pe.nom.charlygastelo.app.shared.avro.DebitCardStatusChangedEvent;
+import pe.nom.charlygastelo.app.shared.avro.dto.DebitCardAccountsResolvedEvent;
 import pe.nom.charlygastelo.app.shared.avro.dto.DebitCardPaymentOccurredEvent;
 import pe.nom.charlygastelo.app.shared.avro.dto.DebitCardPurchaseOccurredEvent;
 import pe.nom.charlygastelo.app.shared.avro.dto.DebitCardResponseEvent;
@@ -48,6 +49,9 @@ public class DebitCardEventProducer extends BaseEventProducer
 
     @Value("${topic.debit-card-response}")
     private String debitCardResponseTopic;
+
+    @Value("${topic.debit-card-accounts-resolved}")
+    private String debitCardAccountsResolvedTopic;
 
     @Override
     public Completable publishDebitCardCreated(DebitCard debitCard) {
@@ -98,5 +102,9 @@ public class DebitCardEventProducer extends BaseEventProducer
         return publish(debitCardPurchaseOccurredTopic, debitCard.getId(), event);
     }
 
-
+    @Override
+    public CompletableSource publishDebitCardAccountsResolved(Transaction transaction, DebitCard sourceDebitCard, DebitCard targetDebitCard) {
+        DebitCardAccountsResolvedEvent event = mapper.toDebitCardAccountsResolvedEvent( transaction, sourceDebitCard, targetDebitCard);
+        return publish(debitCardAccountsResolvedTopic, transaction.id(), event);
+    }
 }
