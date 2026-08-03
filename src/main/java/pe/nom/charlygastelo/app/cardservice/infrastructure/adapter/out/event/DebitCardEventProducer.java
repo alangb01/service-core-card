@@ -50,8 +50,7 @@ public class DebitCardEventProducer extends BaseEventProducer
     @Value("${topic.debit-card-response}")
     private String debitCardResponseTopic;
 
-    @Value("${topic.debit-card-accounts-resolved}")
-    private String debitCardAccountsResolvedTopic;
+
 
     @Override
     public Completable publishDebitCardCreated(DebitCard debitCard) {
@@ -102,9 +101,5 @@ public class DebitCardEventProducer extends BaseEventProducer
         return publish(debitCardPurchaseOccurredTopic, debitCard.getId(), event);
     }
 
-    @Override
-    public CompletableSource publishDebitCardAccountsResolved(Transaction transaction, DebitCard sourceDebitCard, DebitCard targetDebitCard) {
-        DebitCardAccountsResolvedEvent event = mapper.toDebitCardAccountsResolvedEvent( transaction, sourceDebitCard, targetDebitCard);
-        return publish(debitCardAccountsResolvedTopic, transaction.id(), event);
-    }
+
 }

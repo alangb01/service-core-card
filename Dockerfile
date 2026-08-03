@@ -13,7 +13,7 @@ RUN mvn -q -e -DskipTests dependency:go-offline
 
 # Copia el código fuente al contenedor
 COPY src ./src
-
+COPY checkstyle checkstyle
 # Compila y empaqueta el proyecto en un JAR (sin correr tests)
 #RUN mvn -q -e -DskipTests package
 RUN mvn -q -e -DskipTests package
@@ -33,7 +33,7 @@ COPY --from=build /app/target/card-service-*.jar app.jar
 ENV JAVA_OPTS=""
 
 # Expone el puerto 8085 (se puede mapear desde docker-compose con SERVER_PORT)
-EXPOSE 8085
+#EXPOSE 8085
 
 # Comando de inicio: ejecuta la aplicación con posibles opciones de JVM
 ENTRYPOINT ["sh","-c","java $JAVA_OPTS -jar app.jar"]

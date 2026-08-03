@@ -1,13 +1,13 @@
 spring:
   application:
     name: service-core-card
-  config:
-    import: "configserver:http://localhost:8888"
-
-
-client:
-  movement-service:
-    base-url: "http://localhost:9086"
-
-topic:
-  debit-card-accounts-resolved: debit-card.accounts-resolved
+#  config:
+#    import: "configserver:http://localhost:8888"
+#
+#
+#client:
+#  movement-service:
+#    base-url: "http://localhost:9086"
+#
+#topic:
+#  debit-card-accounts-resolved: debit-card.accounts-resolved

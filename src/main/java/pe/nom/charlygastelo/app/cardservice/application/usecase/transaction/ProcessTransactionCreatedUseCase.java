@@ -14,7 +14,6 @@ public class ProcessTransactionCreatedUseCase {
     private final CreditCardPaymentUseCase creditCardPaymentUseCase;
     private final DebitCardPaymentUseCase debitCardPaymentUseCase;
     private final DebitCardPurchaseUseCase debitCardPurchaseUseCase;
-    private final YankiSendPaymentUseCase yankiSendPaymentUseCase;
 
     public boolean isCardServiceResponsible(Transaction tx) {
         return switch (tx.type()) {

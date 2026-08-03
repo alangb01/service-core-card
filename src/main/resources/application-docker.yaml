@@ -1,0 +1,10 @@
+spring:
+  config:
+    import: "configserver:http://infra-config:8888"
+
+#client:
+#  movement-service:
+#    base-url: "http://infra-gateway:8080/api"
+##
+#topic:
+#  debit-card-accounts-resolved: debit-card.accounts-resolved

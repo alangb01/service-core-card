@@ -26,8 +26,5 @@ public interface DebitCardEventProducerPort {
 
     CompletableSource publishDebitCardPurchaseOccurred(DebitCard debitCard, Transaction transaction);
 
-    //TRANSACTION FOR YANKI
-    CompletableSource publishDebitCardAccountsResolved(Transaction transaction, DebitCard sourceDebitCard, DebitCard targetDebitCard);
-
 
 }
