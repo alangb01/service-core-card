@@ -4,15 +4,19 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
+import pe.nom.charlygastelo.app.cardservice.domain.exception.InvalidTokenException;
+import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.dto.response.ErrorResponse;
 import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.out.client.AuthClientAdapter;
 import reactor.core.publisher.Mono;
 
@@ -74,7 +78,9 @@ public class JwtValidationFilter implements WebFilter {
 
                     return chain.filter(exchange)
                             .contextWrite(ReactiveSecurityContextHolder.withSecurityContext(Mono.just(context)));
-                });
+                }).onErrorResume(InvalidTokenException.class, ex ->
+                        unauthorized(exchange)
+                );
     }
 
     private boolean isPublicPath(String path) {
@@ -92,6 +98,7 @@ public class JwtValidationFilter implements WebFilter {
     private Mono<Void> unauthorized(ServerWebExchange exchange) {
         log.debug ("sin acceso");
         exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+
         return exchange.getResponse().setComplete();
     }
 }

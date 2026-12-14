@@ -1,0 +1,17 @@
+{
+  "type": "record",
+  "namespace": "pe.nom.charlygastelo.app.shared.avro",
+  "name": "CreditCardUpdatedEvent",
+  "fields": [
+    { "name": "eventId", "type": "string" },
+    { "name": "eventType", "type": "string" },
+    { "name": "occurredAt", "type": "string" },
+    { "name": "version", "type": "string" },
+    { "name": "source", "type": "string" },
+
+    { "name": "creditCardId", "type": "string" },
+    { "name": "customerId", "type": "string" },
+    { "name": "creditId", "type": "string" },
+    { "name": "status", "type": "string" }
+  ]
+}

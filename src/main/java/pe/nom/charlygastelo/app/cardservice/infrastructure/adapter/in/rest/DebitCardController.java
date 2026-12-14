@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/debit-cards")
+@RequestMapping("/api/debit-cards")
 @RequiredArgsConstructor
 @Slf4j
 public class DebitCardController {

@@ -17,9 +17,11 @@ public class TransactionCreatedConsumer {
     private final ProcessTransactionCreatedUseCase processTransactionUseCase;
     private final TransactionEventConsumerMapper transactionMapper;
 
-    @KafkaListener(topics = "${topic.transaction-created}", groupId = "card-service")
+    @KafkaListener(
+            topics = "${topic.transaction-created}",
+            groupId = "card-service"
+    )
     public void consume(TransactionCreatedEvent event) {
-
         try {
             Transaction tx = transactionMapper.toDomain(event);
 

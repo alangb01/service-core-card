@@ -22,8 +22,7 @@ public class CardEventOutMapper {
     public CreditCardCreatedEvent toCreditCreatedEvent(CreditCard creditCard) {
         return CreditCardCreatedEvent.newBuilder()
                 .setEventId(UUID.randomUUID().toString())
-                .setOccurredAt(Instant.now())
-                .setCardId(creditCard.getId())
+                .setOccurredAt(Instant.now().toString())
                 .setCustomerId(creditCard.getCustomerId())
                 .setCreditId(creditCard.getCreditId())
                 .setStatus(creditCard.getStatus().name())
@@ -57,8 +56,7 @@ public class CardEventOutMapper {
     public DebitCardCreatedEvent toDebitCardCreatedEvent(DebitCard debitCard) {
         return DebitCardCreatedEvent.newBuilder()
                 .setEventId(UUID.randomUUID().toString())
-                .setOccurredAt(Instant.now())
-                .setCardId(debitCard.getId())
+                .setOccurredAt(Instant.now().toString())
                 .setCustomerId(debitCard.getCustomerId())
                 .setAccountId(debitCard.getAccountId())
                 .setStatus(debitCard.getStatus().toString())

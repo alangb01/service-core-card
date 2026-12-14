@@ -55,6 +55,8 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse("VALIDATE_EXCEPTION", ex.getMessage()));
     }
 
+
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex) {
         ex.printStackTrace();

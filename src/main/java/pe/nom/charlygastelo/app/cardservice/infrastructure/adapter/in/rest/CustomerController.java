@@ -19,7 +19,7 @@ import pe.nom.charlygastelo.app.cardservice.infrastructure.adapter.in.rest.mappe
 import java.util.List;
 
 @RestController
-@RequestMapping("/customers/{customerId}")
+@RequestMapping("/api/customers/{customerId}")
 @SecurityRequirement(name = "bearerAuth")
 @RequiredArgsConstructor
 public class CustomerController {
