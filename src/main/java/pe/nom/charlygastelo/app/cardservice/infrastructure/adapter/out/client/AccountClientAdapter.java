@@ -39,7 +39,7 @@ public class AccountClientAdapter implements AccountClientPort {
     @Retry(name = "account-service")
     @Override
     public Single<Account> getAccountById(String accountId, String token) {
-        log.debug("[AccountClient] getAccountById: accountId {} token {} ",accountId, token);
+        log.debug("[AccountClient] getAccountById: accountId={}", accountId);
         return Single.fromPublisher(
                         webClient.get()
                                 .uri("/accounts/{id}", accountId)
